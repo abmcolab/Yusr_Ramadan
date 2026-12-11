@@ -81,16 +81,28 @@ export function SunsetMasjid() {
           position: absolute;
           z-index: 2;
           top: 32.1%;
-          width: 100%;
-          padding: 0 22px;
+          left: 7%;
+          width: 64%;
+          padding: 0;
           color: rgba(255, 237, 205, .91);
           font-family: Georgia, "Times New Roman", serif;
-          font-size: 18px;
+          font-size: 16px;
           font-style: italic;
           font-weight: 400;
           letter-spacing: .005em;
-          text-align: center;
+          text-align: left;
           animation: reveal-in 1100ms 180ms cubic-bezier(.2,.7,.2,1) both;
+        }
+        .launch-lantern {
+          position: absolute;
+          z-index: 1;
+          top: 24%;
+          right: -72px;
+          width: min(78vw, 300px);
+          height: auto;
+          pointer-events: none;
+          filter: drop-shadow(0 0 18px rgba(238, 188, 104, .26));
+          animation: lantern-in 1100ms 180ms cubic-bezier(.2,.7,.2,1) both;
         }
         .launch-foot {
           position: absolute;
@@ -119,8 +131,12 @@ export function SunsetMasjid() {
           from { opacity: 0; transform: translateY(8px); }
           to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes lantern-in {
+          from { opacity: 0; transform: translateY(-8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
         @media (prefers-reduced-motion: reduce) {
-          .launch-header, .launch-message, .launch-foot { animation: none; }
+          .launch-header, .launch-message, .launch-lantern, .launch-foot { animation: none; }
         }
       `}</style>
       <header className="launch-header">
@@ -134,6 +150,11 @@ export function SunsetMasjid() {
         <p className="launch-kicker">A gentler rhythm, each day</p>
       </header>
       <p className="launch-message">Track Your Ramadan the Smart way</p>
+      <img
+        className="launch-lantern"
+        src="/__mockup/images/ramadan-lantern-user-upload.png"
+        alt="Golden Ramadan lantern hanging in front of the sunset"
+      />
       <svg className="launch-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mosque silhouette beneath the last light of sunset">
         <defs>
           <linearGradient id="sunset-glow" x1="0" y1="0" x2="0" y2="1">
