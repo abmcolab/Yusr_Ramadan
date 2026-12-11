@@ -130,7 +130,7 @@ export function SunsetMasjid() {
             <path d="m19.3 3 .45 1.15 1.2.45-1.2.45L19.3 6.2l-.45-1.15-1.2-.45 1.2-.45L19.3 3Z" fill="currentColor" />
           </svg>
         </div>
-        <h1 className="launch-name text-5xl font-light text-center">Ramadan Companion</h1>
+        <h1 className="launch-name text-center font-medium text-5xl">Ramadan Companion</h1>
         <p className="launch-kicker">A gentler rhythm, each day</p>
       </header>
       <p className="launch-message">The quiet before the evening call.</p>
