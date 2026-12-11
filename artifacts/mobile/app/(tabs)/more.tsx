@@ -5,12 +5,14 @@ import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { STRINGS } from '@/constants/strings';
+import { useApp } from '@/context/AppContext';
 import { Card, RowButton, SectionHeader } from '@/components/UI';
 
 export default function MoreScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { isPremium } = useApp();
   const topPad = Platform.OS === 'web' ? 67 : Math.max(insets.top, 16);
   const bottomPad = Platform.OS === 'web' ? 104 : insets.bottom + 90;
 
@@ -67,6 +69,43 @@ export default function MoreScreen() {
             title={STRINGS.more.settingsTitle}
             subtitle={STRINGS.more.settingsSub}
             onPress={() => router.push('/settings')}
+          />
+        </Card>
+
+        <SectionHeader title={STRINGS.more.premiumSection} />
+        <Card style={styles.menuCard}>
+          <RowButton
+            testID="more-paywall"
+            icon="star"
+            title={STRINGS.more.paywallTitle}
+            subtitle={
+              isPremium ? STRINGS.more.paywallSubActive : STRINGS.more.paywallSubLocked
+            }
+            onPress={() => router.push('/paywall')}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <RowButton
+            testID="more-meal-planner"
+            icon="shopping-bag"
+            title={STRINGS.more.mealPlannerTitle}
+            subtitle={STRINGS.more.mealPlannerSub}
+            onPress={() => router.push('/meal-planner')}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <RowButton
+            testID="more-halal-check"
+            icon="search"
+            title={STRINGS.more.halalCheckTitle}
+            subtitle={STRINGS.more.halalCheckSub}
+            onPress={() => router.push('/halal-check')}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <RowButton
+            testID="more-family"
+            icon="globe"
+            title={STRINGS.more.familyTitle}
+            subtitle={STRINGS.more.familySub}
+            onPress={() => router.push('/family')}
           />
         </Card>
 

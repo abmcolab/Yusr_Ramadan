@@ -39,6 +39,35 @@ export interface MealIdea {
   iftar: string;
 }
 
+export interface MealPlanDay {
+  day: string;
+  suhur: string;
+  iftar: string;
+}
+
+export type GroceryCategory = 'Produce' | 'Protein' | 'Pantry & Grains' | 'Dairy & Other';
+
+export interface GroceryItem {
+  id: string;
+  item: string;
+  category: GroceryCategory;
+  checked: boolean;
+}
+
+export type HalalFlagCategory = 'alcohol' | 'gelatin' | 'lard' | 'pork';
+
+export interface HalalFlag {
+  category: HalalFlagCategory;
+  ingredient: string;
+  note: string;
+}
+
+export interface HalalCheckResult {
+  typicalIngredients: string[];
+  flags: HalalFlag[];
+  aiUnavailable?: boolean;
+}
+
 export const AYAH_TRANSLATIONS: { id: number; label: string }[] = [
   { id: 85, label: 'M.A.S. Abdel Haleem' },
   { id: 20, label: 'Saheeh International' },
@@ -239,5 +268,166 @@ export async function fetchAyahOfTheDay(params: {
     return { ayah };
   } catch {
     return { ayah: null, error: 'Offline' };
+  }
+}
+
+export async function requestAiMealPlan(params: {
+  diet: string;
+  allergies: string;
+  budget: string;
+  cuisine: string;
+  pantry: string;
+}): Promise<{
+  days: MealPlanDay[];
+  groceries: Array<{ item: string; category: GroceryCategory }>;
+  error?: string;
+}> {
+  try {
+    const resp = await fetch(`${getApiBaseUrl()}/ai/meal-plan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    const json = (await resp.json()) as {
+      days?: MealPlanDay[];
+      groceries?: Array<{ item: string; category: GroceryCategory }>;
+      error?: string;
+    };
+    if (!resp.ok) {
+      return { days: [], groceries: [], error: json.error ?? 'Could not generate meal plan.' };
+    }
+    return { days: json.days ?? [], groceries: json.groceries ?? [] };
+  } catch {
+    return {
+      days: [],
+      groceries: [],
+      error: 'Unable to reach meal planner right now. Check your connection.',
+    };
+  }
+}
+
+const LOCAL_HALAL_RULES: Array<{
+  category: HalalFlagCategory;
+  keywords: string[];
+  ingredient: string;
+  note: string;
+}> = [
+  {
+    category: 'alcohol',
+    keywords: [
+      'wine',
+      'mirin',
+      'sake',
+      'rum',
+      'brandy',
+      'bourbon',
+      'whiskey',
+      'beer',
+      'vodka',
+      'marsala',
+      'sherry',
+      'champagne',
+      'liqueur',
+      'tiramisu',
+      'risotto',
+      'teriyaki',
+      'coq au vin',
+      'bolognese',
+      'vanilla extract',
+    ],
+    ingredient: 'Alcohol-based cooking ingredient',
+    note: 'Recipes may include wine, mirin, liqueur, beer batter, or alcohol-based extract.',
+  },
+  {
+    category: 'gelatin',
+    keywords: [
+      'gelatin',
+      'gelatine',
+      'jello',
+      'jelly',
+      'marshmallow',
+      'gummy',
+      'panna cotta',
+      'mousse',
+      'cheesecake',
+      'trifle',
+    ],
+    ingredient: 'Gelatin',
+    note: 'Desserts, glazes, or fillings may contain animal-derived gelatin.',
+  },
+  {
+    category: 'lard',
+    keywords: ['lard', 'shortening', 'tamale', 'refried beans', 'carnitas', 'pie crust', 'empanada'],
+    ingredient: 'Lard or animal shortening',
+    note: 'Traditional doughs, pastries, or refried beans may be prepared with lard.',
+  },
+  {
+    category: 'pork',
+    keywords: [
+      'pork',
+      'bacon',
+      'ham',
+      'pancetta',
+      'prosciutto',
+      'pepperoni',
+      'salami',
+      'chorizo',
+      'tonkotsu',
+      'char siu',
+      'carbonara',
+      'BLT',
+      'pulled pork',
+      'sausage',
+    ],
+    ingredient: 'Pork product or pork broth',
+    note: 'Commonly made with pork meat, cured pork, or pork-based stock.',
+  },
+];
+
+export function matchLocalHalalFlags(dish: string): HalalFlag[] {
+  const lower = dish.toLowerCase();
+  const matched: HalalFlag[] = [];
+  for (const rule of LOCAL_HALAL_RULES) {
+    if (rule.keywords.some((kw) => lower.includes(kw.toLowerCase()))) {
+      matched.push({
+        category: rule.category,
+        ingredient: rule.ingredient,
+        note: rule.note,
+      });
+    }
+  }
+  return matched;
+}
+
+export async function requestAiHalalCheck(dish: string): Promise<HalalCheckResult> {
+  const localFlags = matchLocalHalalFlags(dish);
+  try {
+    const resp = await fetch(`${getApiBaseUrl()}/ai/halal-check`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dish }),
+    });
+    if (!resp.ok) {
+      return { typicalIngredients: [], flags: localFlags, aiUnavailable: true };
+    }
+    const json = (await resp.json()) as {
+      typicalIngredients?: string[];
+      flags?: HalalFlag[];
+    };
+    const aiFlags = json.flags ?? [];
+    // Merge local + AI flags, preferring AI's specific ingredient name when same category exists
+    const merged: HalalFlag[] = [...aiFlags];
+    const aiCategories = new Set(aiFlags.map((f) => f.category));
+    for (const lf of localFlags) {
+      if (!aiCategories.has(lf.category)) {
+        merged.push(lf);
+      }
+    }
+    return {
+      typicalIngredients: json.typicalIngredients ?? [],
+      flags: merged,
+    };
+  } catch {
+    return { typicalIngredients: [], flags: localFlags, aiUnavailable: true };
   }
 }

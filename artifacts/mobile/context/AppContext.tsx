@@ -16,8 +16,20 @@ import {
   type ReminderSettings,
   scheduleRollingReminders,
 } from '@/lib/notifications';
+import type { GroceryCategory, GroceryItem, MealPlanDay } from '@/lib/api';
 
 const STORAGE_KEY = 'ramadan_companion_phase1_v1';
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  city: City;
+}
+
+export interface SavedMealPlan {
+  days: MealPlanDay[];
+  generatedAt: string;
+}
 
 export interface QuranGoalState {
   mode: 'pages' | 'juz'; // 604 pages or 30 juz
@@ -50,6 +62,10 @@ interface PersistedState {
   ayahTranslationId: number;
   deeds: DeedsState;
   qada: QadaState;
+  isPremium: boolean;
+  mealPlan: SavedMealPlan | null;
+  groceryItems: GroceryItem[];
+  familyMembers: FamilyMember[];
 }
 
 const DEFAULT_SELECTED_DEEDS = ['q1', 'p1', 'p6', 'd1', 'd2', 'c1'];
@@ -83,6 +99,10 @@ function createInitialState(): PersistedState {
       fidyaPerDay: '10',
       currency: 'USD',
     },
+    isPremium: false,
+    mealPlan: null,
+    groceryItems: [],
+    familyMembers: [],
   };
 }
 
@@ -97,6 +117,10 @@ interface AppContextValue {
   scheduledCount: number;
   deeds: DeedsState;
   qada: QadaState;
+  isPremium: boolean;
+  mealPlan: SavedMealPlan | null;
+  groceryItems: GroceryItem[];
+  familyMembers: FamilyMember[];
   setCity: (city: City) => void;
   setTravelAutoSwitch: (enabled: boolean) => void;
   dismissTravelBanner: () => void;
@@ -111,6 +135,15 @@ interface AppContextValue {
   updateQuranGoal: (patch: Partial<QuranGoalState>) => void;
   updateQada: (patch: Partial<QadaState>) => void;
   resetQada: () => void;
+  setIsPremium: (enabled: boolean) => void;
+  saveMealPlanAndGroceries: (
+    days: MealPlanDay[],
+    groceries: Array<{ item: string; category: GroceryCategory }>
+  ) => void;
+  toggleGroceryItem: (id: string) => void;
+  clearCheckedGroceries: () => void;
+  addFamilyMember: (name: string, city: City) => void;
+  removeFamilyMember: (id: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -153,6 +186,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               quran: { ...base.deeds.quran, ...(parsed.deeds?.quran ?? {}) },
             },
             qada: { ...base.qada, ...(parsed.qada ?? {}) },
+            isPremium: parsed.isPremium ?? false,
+            mealPlan: parsed.mealPlan ?? null,
+            groceryItems: Array.isArray(parsed.groceryItems) ? parsed.groceryItems : [],
+            familyMembers: Array.isArray(parsed.familyMembers) ? parsed.familyMembers : [],
           });
         }
       } catch {
@@ -387,6 +424,66 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const setIsPremium = useCallback((enabled: boolean) => {
+    setState((prev) => ({ ...prev, isPremium: enabled }));
+  }, []);
+
+  const saveMealPlanAndGroceries = useCallback(
+    (
+      days: MealPlanDay[],
+      groceries: Array<{ item: string; category: GroceryCategory }>
+    ) => {
+      const nowIso = new Date().toISOString();
+      const groceryItems: GroceryItem[] = groceries.map((g, idx) => ({
+        id: `${Date.now()}-${idx}`,
+        item: g.item,
+        category: g.category,
+        checked: false,
+      }));
+      setState((prev) => ({
+        ...prev,
+        mealPlan: { days, generatedAt: nowIso },
+        groceryItems,
+      }));
+    },
+    []
+  );
+
+  const toggleGroceryItem = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      groceryItems: prev.groceryItems.map((g) =>
+        g.id === id ? { ...g, checked: !g.checked } : g
+      ),
+    }));
+  }, []);
+
+  const clearCheckedGroceries = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      groceryItems: prev.groceryItems.filter((g) => !g.checked),
+    }));
+  }, []);
+
+  const addFamilyMember = useCallback((name: string, city: City) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setState((prev) => ({
+      ...prev,
+      familyMembers: [
+        ...prev.familyMembers,
+        { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: trimmed, city },
+      ],
+    }));
+  }, []);
+
+  const removeFamilyMember = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      familyMembers: prev.familyMembers.filter((m) => m.id !== id),
+    }));
+  }, []);
+
   return (
     <AppContext.Provider
       value={{
@@ -400,6 +497,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         scheduledCount,
         deeds: state.deeds,
         qada: state.qada,
+        isPremium: state.isPremium,
+        mealPlan: state.mealPlan,
+        groceryItems: state.groceryItems,
+        familyMembers: state.familyMembers,
         setCity,
         setTravelAutoSwitch,
         dismissTravelBanner,
@@ -414,6 +515,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateQuranGoal,
         updateQada,
         resetQada,
+        setIsPremium,
+        saveMealPlanAndGroceries,
+        toggleGroceryItem,
+        clearCheckedGroceries,
+        addFamilyMember,
+        removeFamilyMember,
       }}
     >
       {children}

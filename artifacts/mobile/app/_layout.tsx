@@ -49,6 +49,22 @@ function RootLayoutNav() {
         name="charity"
         options={{ title: STRINGS.charity.title }}
       />
+      <Stack.Screen
+        name="paywall"
+        options={{ title: STRINGS.premium.title }}
+      />
+      <Stack.Screen
+        name="meal-planner"
+        options={{ title: STRINGS.mealPlanner.title }}
+      />
+      <Stack.Screen
+        name="halal-check"
+        options={{ title: STRINGS.halalCheck.title }}
+      />
+      <Stack.Screen
+        name="family"
+        options={{ title: STRINGS.family.title }}
+      />
     </Stack>
   );
 }
