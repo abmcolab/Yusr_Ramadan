@@ -65,17 +65,6 @@ export function SunsetMasjid() {
           text-align: center;
           animation: reveal-in 900ms cubic-bezier(.2,.7,.2,1) both;
         }
-        .launch-mark {
-          display: grid;
-          width: 42px;
-          height: 42px;
-          place-items: center;
-          margin-bottom: 17px;
-          border: 1px solid rgba(231, 189, 114, .54);
-          border-radius: 50%;
-          color: var(--gold);
-        }
-        .launch-mark svg { width: 22px; height: 22px; }
         .launch-name {
           margin: 0;
           color: var(--cream);
@@ -147,12 +136,6 @@ export function SunsetMasjid() {
         aria-hidden="true"
       />
       <header className="launch-header">
-        <div className="launch-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M15.9 3.3a8.6 8.6 0 1 0 4.8 15.7A9.4 9.4 0 0 1 15.9 3.3Z" fill="currentColor" />
-            <path d="m19.3 3 .45 1.15 1.2.45-1.2.45L19.3 6.2l-.45-1.15-1.2-.45 1.2-.45L19.3 3Z" fill="currentColor" />
-          </svg>
-        </div>
         <h1 className="launch-name text-center text-6xl font-medium">Yusr Ramadan</h1>
         <p className="launch-kicker">A gentler rhythm, each day</p>
       </header>
