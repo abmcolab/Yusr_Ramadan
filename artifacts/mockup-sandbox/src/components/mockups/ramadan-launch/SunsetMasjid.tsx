@@ -130,10 +130,10 @@ export function SunsetMasjid() {
             <path d="m19.3 3 .45 1.15 1.2.45-1.2.45L19.3 6.2l-.45-1.15-1.2-.45 1.2-.45L19.3 3Z" fill="currentColor" />
           </svg>
         </div>
-        <h1 className="launch-name text-center font-medium text-5xl">Ramadan Companion</h1>
+        <h1 className="launch-name text-center font-medium text-6xl">Yusr Ramadan</h1>
         <p className="launch-kicker">A gentler rhythm, each day</p>
       </header>
-      <p className="launch-message">The quiet before the evening call.</p>
+      <p className="launch-message">Track Your Ramadan the Smart way</p>
       <svg className="launch-scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mosque silhouette beneath the last light of sunset">
         <defs>
           <linearGradient id="sunset-glow" x1="0" y1="0" x2="0" y2="1">
@@ -197,7 +197,7 @@ export function SunsetMasjid() {
         <path d="M0 703c66-4 125 3 194 0 75-3 130-5 196 1v140H0V703Z" fill="#132d29" />
         <path d="M0 712c86 5 144 2 194 2 63 0 128 5 196 0" fill="none" stroke="#d49a63" strokeOpacity=".31" strokeWidth="1" />
       </svg>
-      <footer className="launch-foot font-bold text-sm text-center">Ramadan Mubarak</footer>
+      <footer className="launch-foot text-center font-bold text-base">Ramadan Mubarak</footer>
     </main>
   );
 }
