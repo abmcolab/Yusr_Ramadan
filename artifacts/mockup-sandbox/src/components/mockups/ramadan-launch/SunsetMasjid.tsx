@@ -197,7 +197,7 @@ export function SunsetMasjid() {
         <path d="M0 703c66-4 125 3 194 0 75-3 130-5 196 1v140H0V703Z" fill="#132d29" />
         <path d="M0 712c86 5 144 2 194 2 63 0 128 5 196 0" fill="none" stroke="#d49a63" strokeOpacity=".31" strokeWidth="1" />
       </svg>
-      <footer className="launch-foot">Ramadan Mubarak</footer>
+      <footer className="launch-foot font-bold text-sm text-center">Ramadan Mubarak</footer>
     </main>
   );
 }
