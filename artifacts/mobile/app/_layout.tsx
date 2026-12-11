@@ -45,6 +45,10 @@ function RootLayoutNav() {
         name="qada"
         options={{ title: STRINGS.qada.title }}
       />
+      <Stack.Screen
+        name="charity"
+        options={{ title: STRINGS.charity.title }}
+      />
     </Stack>
   );
 }

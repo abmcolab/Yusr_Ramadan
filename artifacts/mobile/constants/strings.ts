@@ -1,5 +1,5 @@
 /**
- * All English UI strings centralized in one file for Phase 1.
+ * All English UI strings centralized in one file.
  */
 
 export const STRINGS = {
@@ -33,6 +33,12 @@ export const STRINGS = {
     settingsAction: 'Settings',
     changeCity: 'Change',
     offlineBadge: 'Offline',
+    ayahTitle: 'Ayah of the Day',
+    ayahLoading: 'Loading verse...',
+    ayahFallback: 'Verse unavailable offline. Pull or reopen when connected.',
+    mealTitle: 'Meal Idea of the Day',
+    mealSuhur: 'Suhur',
+    mealIftar: 'Iftar',
   },
   settings: {
     title: 'Prayer & Location',
@@ -51,6 +57,7 @@ export const STRINGS = {
     methodLabel: 'Calculation method',
     madhabLabel: 'Asr school',
     highLatLabel: 'High-latitude rule',
+    ayahTranslationLabel: 'Ayah of the Day translation',
     madhabs: {
       shafi: 'Standard (Shafi, Maliki, Hanbali)',
       hanafi: 'Hanafi',
@@ -164,13 +171,45 @@ export const STRINGS = {
   },
   nearby: {
     title: 'Nearby',
-    comingTitle: 'Coming in Phase 2',
-    comingBody:
-      'Nearby Ramadan bazaars, subsidized markets, and community iftars will appear here once Phase 2 is enabled. Phase 1 stays 100% offline.',
+    bazaarsChip: 'Bazaars',
+    iftarsChip: 'Community Iftars',
+    openInMaps: 'Open in Maps',
+    officialBadge: 'Official',
+    subsidizedBadge: 'Subsidized',
+    featuredBadge: 'Featured',
+    iftarBadge: 'Community Iftar',
+    cachedBanner: 'Showing saved offline results.',
+    emptyTitle: 'No listings found',
+    emptyBody: 'Try switching filters or pull to refresh.',
+    retry: 'Retry',
+    rankingNote: 'Official and subsidized listings always rank first and appear free of charge.',
+  },
+  charity: {
+    title: 'Charity',
+    subtitle: 'Live verified campaigns via LaunchGood. Only country-level filters are sent.',
+    zakatVerifiedChip: 'Zakat Verified',
+    allChip: 'All',
+    openCampaign: 'Open campaign',
+    cachedBanner: 'Showing last cached campaigns.',
+    emptyTitle: 'No matching campaigns',
+    emptyBody: 'Try broadening your category or country filter.',
+    fallbackTitle: 'Campaigns temporarily unavailable',
+    retry: 'Retry',
+    categories: {
+      'food-water': 'Food & Water',
+      'emergency-relief': 'Emergency',
+      orphans: 'Orphans',
+      education: 'Education',
+      'mosque-community': 'Mosque',
+      refugee: 'Refugees',
+      health: 'Health',
+    },
   },
   more: {
     title: 'More',
     toolsSection: 'Ramadan Tools',
+    charityTitle: 'Charity (LaunchGood)',
+    charitySub: 'Browse Zakat-verified Ramadan giving campaigns',
     qiblaTitle: 'Qibla Compass',
     qiblaSub: 'Direction to the Kaaba with calibration guide',
     qadaTitle: 'Qada & Fidya Tracker',

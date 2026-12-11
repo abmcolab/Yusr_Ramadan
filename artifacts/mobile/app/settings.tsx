@@ -21,6 +21,7 @@ import {
   type HighLatKey,
   type MadhabKey,
 } from '@/lib/prayer';
+import { AYAH_TRANSLATIONS } from '@/lib/api';
 import { Card, Chip, PrimaryButton, SectionHeader } from '@/components/UI';
 
 export default function SettingsScreen() {
@@ -29,9 +30,11 @@ export default function SettingsScreen() {
     city,
     travelAutoSwitch,
     prayerSettings,
+    ayahTranslationId,
     setCity,
     setTravelAutoSwitch,
     updatePrayerSettings,
+    setAyahTranslationId,
     detectCoarseLocation,
   } = useApp();
 
@@ -256,6 +259,45 @@ export default function SettingsScreen() {
                     ]}
                   >
                     {m.label}
+                  </Text>
+                  {selected ? (
+                    <Feather name="check" size={16} color={colors.primary} />
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={[styles.fieldLabel, { color: colors.mutedForeground, marginTop: 12 }]}>
+            {STRINGS.settings.ayahTranslationLabel}
+          </Text>
+          <View style={styles.methodList}>
+            {AYAH_TRANSLATIONS.map((t) => {
+              const selected = ayahTranslationId === t.id;
+              return (
+                <Pressable
+                  key={t.id}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    setAyahTranslationId(t.id);
+                  }}
+                  style={[
+                    styles.methodRow,
+                    {
+                      backgroundColor: selected ? colors.accent : 'transparent',
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.methodLabel,
+                      {
+                        color: selected ? colors.accentForeground : colors.foreground,
+                        fontWeight: selected ? '700' : '500',
+                      },
+                    ]}
+                  >
+                    {t.label}
                   </Text>
                   {selected ? (
                     <Feather name="check" size={16} color={colors.primary} />

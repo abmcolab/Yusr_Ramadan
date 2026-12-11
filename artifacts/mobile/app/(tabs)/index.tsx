@@ -17,8 +17,14 @@ import {
   computePrayerTimes,
   formatCountdown,
   formatTimeInTz,
+  getDateKey,
   getNextRamadanEvent,
 } from '@/lib/prayer';
+import {
+  type AyahOfTheDay,
+  fetchAyahOfTheDay,
+  getMealIdeaForDate,
+} from '@/lib/api';
 import { Card, SectionHeader } from '@/components/UI';
 
 export default function TodayScreen() {
@@ -29,16 +35,40 @@ export default function TodayScreen() {
     city,
     prayerSettings,
     reminderSettings,
+    ayahTranslationId,
     travelBannerCity,
     dismissTravelBanner,
   } = useApp();
 
   const [now, setNow] = useState<Date>(() => new Date());
+  const [ayah, setAyah] = useState<AyahOfTheDay | null>(null);
+  const [ayahLoading, setAyahLoading] = useState(true);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  const dateKey = useMemo(
+    () => getDateKey(now, city.tz),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [now.getFullYear(), now.getMonth(), now.getDate(), city.tz]
+  );
+
+  const mealIdea = useMemo(() => getMealIdeaForDate(dateKey), [dateKey]);
+
+  useEffect(() => {
+    let active = true;
+    setAyahLoading(true);
+    fetchAyahOfTheDay({ dateKey, translationId: ayahTranslationId }).then((res) => {
+      if (!active) return;
+      setAyah(res.ayah);
+      setAyahLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [dateKey, ayahTranslationId]);
 
   const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${city.name}-${city.tz}-${prayerSettings.method}-${prayerSettings.madhab}-${prayerSettings.highLatRule}`;
 
@@ -356,6 +386,63 @@ export default function TodayScreen() {
             </View>
           ))}
         </Card>
+
+        {/* Ayah of the Day */}
+        <SectionHeader
+          title={STRINGS.today.ayahTitle}
+          rightText={ayah?.verseKey}
+        />
+        <Card style={styles.ayahCard}>
+          {ayahLoading ? (
+            <Text style={[styles.ayahFallback, { color: colors.mutedForeground }]}>
+              {STRINGS.today.ayahLoading}
+            </Text>
+          ) : ayah ? (
+            <>
+              <Text
+                testID="ayah-arabic"
+                style={[styles.ayahArabic, { color: colors.foreground }]}
+              >
+                {ayah.arabic}
+              </Text>
+              <Text
+                testID="ayah-translation"
+                style={[styles.ayahTranslation, { color: colors.foreground }]}
+              >
+                {ayah.translation}
+              </Text>
+              <Text style={[styles.ayahAttribution, { color: colors.mutedForeground }]}>
+                {ayah.verseKey} · {ayah.translator} · {ayah.attribution}
+              </Text>
+            </>
+          ) : (
+            <Text style={[styles.ayahFallback, { color: colors.mutedForeground }]}>
+              {STRINGS.today.ayahFallback}
+            </Text>
+          )}
+        </Card>
+
+        {/* Basic Meal Idea of the Day (local JSON) */}
+        <SectionHeader title={STRINGS.today.mealTitle} />
+        <Card style={styles.mealCard}>
+          <View style={styles.mealRow}>
+            <Text style={[styles.mealTag, { color: colors.primary }]}>
+              {STRINGS.today.mealSuhur}
+            </Text>
+            <Text style={[styles.mealText, { color: colors.foreground }]}>
+              {mealIdea.suhur}
+            </Text>
+          </View>
+          <View style={[styles.mealDivider, { backgroundColor: colors.border }]} />
+          <View style={styles.mealRow}>
+            <Text style={[styles.mealTag, { color: colors.gold }]}>
+              {STRINGS.today.mealIftar}
+            </Text>
+            <Text style={[styles.mealText, { color: colors.foreground }]}>
+              {mealIdea.iftar}
+            </Text>
+          </View>
+        </Card>
       </ScrollView>
     </View>
   );
@@ -517,5 +604,45 @@ const styles = StyleSheet.create({
   prayerTime: {
     fontSize: 15,
     fontVariant: ['tabular-nums'],
+  },
+  ayahCard: {
+    gap: 10,
+  },
+  ayahArabic: {
+    fontSize: 22,
+    lineHeight: 38,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  ayahTranslation: {
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  ayahAttribution: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  ayahFallback: {
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  mealCard: {
+    gap: 10,
+  },
+  mealRow: {
+    gap: 3,
+  },
+  mealTag: {
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  mealText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  mealDivider: {
+    height: StyleSheet.hairlineWidth,
   },
 });

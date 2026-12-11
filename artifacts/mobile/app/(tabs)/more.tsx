@@ -30,6 +30,14 @@ export default function MoreScreen() {
         <SectionHeader title={STRINGS.more.toolsSection} />
         <Card style={styles.menuCard}>
           <RowButton
+            testID="more-charity"
+            icon="heart"
+            title={STRINGS.more.charityTitle}
+            subtitle={STRINGS.more.charitySub}
+            onPress={() => router.push('/charity')}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <RowButton
             testID="more-qibla"
             icon="compass"
             title={STRINGS.more.qiblaTitle}

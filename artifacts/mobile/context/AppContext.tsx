@@ -47,6 +47,7 @@ interface PersistedState {
   travelAutoSwitch: boolean;
   prayerSettings: PrayerSettings;
   reminderSettings: ReminderSettings;
+  ayahTranslationId: number;
   deeds: DeedsState;
   qada: QadaState;
 }
@@ -63,6 +64,7 @@ function createInitialState(): PersistedState {
       highLatRule: 'middleOfTheNight',
     },
     reminderSettings: DEFAULT_REMINDER_SETTINGS,
+    ayahTranslationId: 85,
     deeds: {
       selectedDeedIds: DEFAULT_SELECTED_DEEDS,
       completionsByDate: {},
@@ -91,6 +93,7 @@ interface AppContextValue {
   travelBannerCity: string | null;
   prayerSettings: PrayerSettings;
   reminderSettings: ReminderSettings;
+  ayahTranslationId: number;
   scheduledCount: number;
   deeds: DeedsState;
   qada: QadaState;
@@ -98,6 +101,7 @@ interface AppContextValue {
   setTravelAutoSwitch: (enabled: boolean) => void;
   dismissTravelBanner: () => void;
   updatePrayerSettings: (patch: Partial<PrayerSettings>) => void;
+  setAyahTranslationId: (id: number) => void;
   toggleReminder: (key: ReminderEventKey) => void;
   setSuhurMargin: (minutes: number) => void;
   rescheduleNow: () => Promise<number>;
@@ -142,6 +146,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 ...(parsed.reminderSettings?.enabled ?? {}),
               },
             },
+            ayahTranslationId: parsed.ayahTranslationId ?? base.ayahTranslationId,
             deeds: {
               selectedDeedIds: parsed.deeds?.selectedDeedIds ?? base.deeds.selectedDeedIds,
               completionsByDate: parsed.deeds?.completionsByDate ?? {},
@@ -297,6 +302,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const setAyahTranslationId = useCallback((id: number) => {
+    setState((prev) => ({ ...prev, ayahTranslationId: id }));
+  }, []);
+
   const toggleReminder = useCallback((key: ReminderEventKey) => {
     setState((prev) => ({
       ...prev,
@@ -387,6 +396,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         travelBannerCity,
         prayerSettings: state.prayerSettings,
         reminderSettings: state.reminderSettings,
+        ayahTranslationId: state.ayahTranslationId,
         scheduledCount,
         deeds: state.deeds,
         qada: state.qada,
@@ -394,6 +404,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTravelAutoSwitch,
         dismissTravelBanner,
         updatePrayerSettings,
+        setAyahTranslationId,
         toggleReminder,
         setSuhurMargin,
         rescheduleNow,
