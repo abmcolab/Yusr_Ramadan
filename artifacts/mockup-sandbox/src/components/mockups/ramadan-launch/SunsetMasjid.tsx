@@ -153,10 +153,10 @@ export function SunsetMasjid() {
             <path d="m19.3 3 .45 1.15 1.2.45-1.2.45L19.3 6.2l-.45-1.15-1.2-.45 1.2-.45L19.3 3Z" fill="currentColor" />
           </svg>
         </div>
-        <h1 className="launch-name text-center font-medium text-6xl">Yusr Ramadan</h1>
+        <h1 className="launch-name text-center text-6xl font-medium">Yusr Ramadan</h1>
         <p className="launch-kicker">A gentler rhythm, each day</p>
       </header>
-      <p className="launch-message">Track Your Ramadan the Smart way</p>
+      <p className="launch-message text-center text-lg font-normal">Track Your Ramadan the Smart way</p>
       <footer className="launch-foot text-center font-bold text-base">Ramadan Mubarak</footer>
     </main>
   );
