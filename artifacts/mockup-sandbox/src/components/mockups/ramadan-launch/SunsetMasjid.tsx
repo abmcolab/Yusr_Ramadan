@@ -139,7 +139,7 @@ export function SunsetMasjid() {
         <h1 className="launch-name text-center text-6xl font-medium">Yusr Ramadan</h1>
         <p className="launch-kicker">A gentler rhythm, each day</p>
       </header>
-      <p className="launch-message text-center text-lg font-normal">Track Your Ramadan the Smart way</p>
+      <p className="launch-message font-normal text-center text-xl ml-[60px] mr-[60px] mt-[10px] mb-[10px] pl-[15px] pr-[15px] pt-[0px] pb-[0px]">Track Your Ramadan the Smart way</p>
       <footer className="launch-foot text-center font-bold text-base">Ramadan Mubarak</footer>
     </main>
   );
