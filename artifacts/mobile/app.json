@@ -1,23 +1,27 @@
 {
   "expo": {
-    "name": "Ramadan Companion",
-    "slug": "mobile",
+    "name": "Yusr Ramadan",
+    "slug": "yusrramadan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "yusrramadan",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Used only while the app is open to compute local Suhur, Iftar, prayer times, and Qibla direction on your device."
-      }
+      },
+      "bundleIdentifier": "com.yusrramadan.app"
     },
     "android": {
-      "permissions": ["ACCESS_COARSE_LOCATION"]
+      "permissions": [
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "package": "com.yusrramadan.app"
     },
     "web": {
-      "favicon": "./assets/images/icon.png",
+      "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
     "plugins": [
