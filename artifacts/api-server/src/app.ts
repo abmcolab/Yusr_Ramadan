@@ -6,6 +6,10 @@ import { logger } from "./lib/logger";
 
 const app: Express = express();
 
+// Do not trust caller-supplied X-Forwarded-For. Configure only known proxy
+// addresses, never a hop count (direct/shorter paths can forge those).
+app.set("trust proxy", process.env.TRUSTED_PROXY_CIDRS?.split(",").map((s) => s.trim()) ?? false);
+
 app.use(
   pinoHttp({
     logger,
@@ -26,8 +30,8 @@ app.use(
   }),
 );
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "16kb" }));
+app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
 app.use("/api", router);
 

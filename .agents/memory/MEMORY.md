@@ -1,0 +1,1 @@
+- [Anonymous AI protection](anonymous-ai-protection.md) — preserve the no-login mobile flow; enforce provider budgets server-side, not through client premium flags.

@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import mealsData from '@/data/meals.json';
+import { generateAiMealPlan, generateAiHalalCheck } from '@workspace/api-client-react';
+import { getAiVerificationHeaders } from './aiVerification';
 
 export interface NearbyListing {
   id: number;
@@ -283,25 +285,18 @@ export async function requestAiMealPlan(params: {
   error?: string;
 }> {
   try {
-    const resp = await fetch(`${getApiBaseUrl()}/ai/meal-plan`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params),
+    const json = await generateAiMealPlan(params, {
+      headers: await getAiVerificationHeaders(),
     });
-    const json = (await resp.json()) as {
-      days?: MealPlanDay[];
-      groceries?: Array<{ item: string; category: GroceryCategory }>;
-      error?: string;
-    };
-    if (!resp.ok) {
-      return { days: [], groceries: [], error: json.error ?? 'Could not generate meal plan.' };
-    }
-    return { days: json.days ?? [], groceries: json.groceries ?? [] };
-  } catch {
+    return { days: json.days, groceries: json.groceries };
+  } catch (error) {
+    const apiError = error as { data?: { error?: unknown } };
     return {
       days: [],
       groceries: [],
-      error: 'Unable to reach meal planner right now. Check your connection.',
+      error: typeof apiError.data?.error === 'string'
+        ? apiError.data.error
+        : 'Unable to reach meal planner right now. Check your connection.',
     };
   }
 }
@@ -402,18 +397,9 @@ export function matchLocalHalalFlags(dish: string): HalalFlag[] {
 export async function requestAiHalalCheck(dish: string): Promise<HalalCheckResult> {
   const localFlags = matchLocalHalalFlags(dish);
   try {
-    const resp = await fetch(`${getApiBaseUrl()}/ai/halal-check`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dish }),
+    const json = await generateAiHalalCheck({ dish }, {
+      headers: await getAiVerificationHeaders(),
     });
-    if (!resp.ok) {
-      return { typicalIngredients: [], flags: localFlags, aiUnavailable: true };
-    }
-    const json = (await resp.json()) as {
-      typicalIngredients?: string[];
-      flags?: HalalFlag[];
-    };
     const aiFlags = json.flags ?? [];
     // Merge local + AI flags, preferring AI's specific ingredient name when same category exists
     const merged: HalalFlag[] = [...aiFlags];

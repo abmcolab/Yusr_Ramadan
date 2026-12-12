@@ -24,8 +24,178 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /ai/challenge:
+    get:
+      operationId: getAiChallenge
+      summary: Issue a short-lived single-use proof-of-work challenge
+      parameters:
+        - in: header
+          name: x-ai-client-token
+          schema: { type: string }
+      responses:
+        "200":
+          description: Challenge to solve before one billable operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiChallenge"
+        "429":
+          $ref: "#/components/responses/AiProtectionError"
+        "503":
+          $ref: "#/components/responses/AiProtectionError"
+  /ai/meal-plan:
+    post:
+      operationId: generateAiMealPlan
+      summary: Generate a meal plan within shared service quotas
+      parameters:
+        - $ref: "#/components/parameters/AiChallengeToken"
+        - $ref: "#/components/parameters/AiNonce"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealPlanInput"
+      responses:
+        "200":
+          description: Meal plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiMealPlan"
+        "403":
+          $ref: "#/components/responses/AiProtectionError"
+        "429":
+          $ref: "#/components/responses/AiProtectionError"
+        "502":
+          $ref: "#/components/responses/AiProtectionError"
+        "503":
+          $ref: "#/components/responses/AiProtectionError"
+  /ai/halal-check:
+    post:
+      operationId: generateAiHalalCheck
+      summary: Look up ingredients within shared service quotas
+      parameters:
+        - $ref: "#/components/parameters/AiChallengeToken"
+        - $ref: "#/components/parameters/AiNonce"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IngredientInput"
+      responses:
+        "200":
+          description: Ingredient reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiIngredientReference"
+        "400":
+          $ref: "#/components/responses/AiProtectionError"
+        "403":
+          $ref: "#/components/responses/AiProtectionError"
+        "429":
+          $ref: "#/components/responses/AiProtectionError"
+        "502":
+          $ref: "#/components/responses/AiProtectionError"
+        "503":
+          $ref: "#/components/responses/AiProtectionError"
 components:
+  parameters:
+    AiChallengeToken:
+      in: header
+      name: x-ai-challenge
+      required: true
+      schema: { type: string, maxLength: 1024 }
+    AiNonce:
+      in: header
+      name: x-ai-nonce
+      required: true
+      schema: { type: string, pattern: '^[0-9]{1,16}$' }
+  responses:
+    AiProtectionError:
+      description: Verification, quota, capacity, or provider error
+      headers:
+        Retry-After:
+          schema: { type: integer }
+          description: Seconds until the caller should retry, when applicable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AiError"
   schemas:
+    AiError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    AiChallenge:
+      type: object
+      required: [challengeToken, challengeId, difficulty, expiresAt, clientToken]
+      properties:
+        challengeToken: { type: string }
+        challengeId: { type: string }
+        difficulty: { type: integer }
+        expiresAt: { type: integer }
+        clientToken: { type: string }
+    MealPlanInput:
+      type: object
+      properties:
+        diet: { type: string }
+        allergies: { type: string }
+        budget: { type: string }
+        cuisine: { type: string }
+        pantry: { type: string }
+    IngredientInput:
+      type: object
+      required: [dish]
+      properties:
+        dish: { type: string }
+    AiMealDay:
+      type: object
+      required: [day, suhur, iftar]
+      properties:
+        day: { type: string }
+        suhur: { type: string }
+        iftar: { type: string }
+    AiGrocery:
+      type: object
+      required: [item, category]
+      properties:
+        item: { type: string }
+        category:
+          type: string
+          enum: [Produce, Protein, "Pantry & Grains", "Dairy & Other"]
+    AiMealPlan:
+      type: object
+      required: [days, groceries]
+      properties:
+        days:
+          type: array
+          items: { $ref: "#/components/schemas/AiMealDay" }
+        groceries:
+          type: array
+          items: { $ref: "#/components/schemas/AiGrocery" }
+    AiIngredientFlag:
+      type: object
+      required: [category, ingredient, note]
+      properties:
+        category:
+          type: string
+          enum: [alcohol, gelatin, lard, pork]
+        ingredient: { type: string }
+        note: { type: string }
+    AiIngredientReference:
+      type: object
+      required: [typicalIngredients, flags]
+      properties:
+        typicalIngredients:
+          type: array
+          items: { type: string }
+        flags:
+          type: array
+          items: { $ref: "#/components/schemas/AiIngredientFlag" }
     HealthStatus:
       type: object
       properties:
