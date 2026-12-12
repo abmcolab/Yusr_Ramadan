@@ -27,7 +27,8 @@
         {
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

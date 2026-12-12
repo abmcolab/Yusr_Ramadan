@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -7,6 +8,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { LaunchVideoScreen } from '@/components/LaunchVideoScreen';
 import { AppProvider } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
 import { STRINGS } from '@/constants/strings';
@@ -72,6 +74,8 @@ function RootLayoutNav() {
 export default function RootLayout() {
   // System fonts only (no custom font files bundled) while preserving SplashScreen gating
   const [fontsLoaded, fontError] = useFonts({});
+  const [showLaunchVideo, setShowLaunchVideo] = useState(true);
+  const dismissLaunchVideo = useCallback(() => setShowLaunchVideo(false), []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -88,7 +92,12 @@ export default function RootLayout() {
           <AppProvider>
             <GestureHandlerRootView style={{ flex: 1 }}>
               <KeyboardProvider>
-                <RootLayoutNav />
+                <View style={{ flex: 1 }}>
+                  <RootLayoutNav />
+                  {showLaunchVideo && (
+                    <LaunchVideoScreen onComplete={dismissLaunchVideo} />
+                  )}
+                </View>
               </KeyboardProvider>
             </GestureHandlerRootView>
           </AppProvider>
